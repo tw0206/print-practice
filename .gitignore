@@ -8,3 +8,4 @@ public/images/**/cover.png
 .review-build/
 dist-test/
 dist-prod-test/
+_internal/
