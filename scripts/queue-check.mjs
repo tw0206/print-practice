@@ -30,7 +30,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     sh(`gh label create "${LABEL}" --color FF6FAE --description "印刷實務室存稿快用完" --force`);
     const lastDay = last ? new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', dateStyle: 'long' }).format(last.date) : '已經沒有存稿';
     const body = [
-      `印刷實務室的存稿剩 **${future.length} 篇**，最後一篇預定 ${lastDay} 上線。`,
+      `@tw0206 印刷實務室的存稿剩 **${future.length} 篇**，最後一篇預定 ${lastDay} 上線。`,
       '',
       '請打開 Claude，說「做下一批印刷實務室文章」，流程是：',
       '1. Claude 提出 12 個主題給你確認',
