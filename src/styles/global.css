@@ -146,3 +146,69 @@ h1, h2, h3, h4 { text-wrap: balance; line-height: 1.4; }
 
 .split { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; }
 @media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== 互動 ===== */
+#read-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 30; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #3a5ae0, #ff6fae); }
+.toc a { transition: color .2s; }
+.toc a.active { color: var(--accent); font-weight: 700; }
+.toc li:has(a.active)::marker { color: var(--accent); }
+#to-top { position: fixed; right: max(18px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; font-size: 1.1rem; color: #fff; background: linear-gradient(135deg, #3a5ae0, #2747c9); box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .25s, transform .25s; z-index: 25; }
+#to-top.show { opacity: 1; pointer-events: auto; transform: none; }
+#to-top:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+.card { transform-style: preserve-3d; }
+.card:hover { transform: translateY(-4px) rotateX(2deg); box-shadow: 0 20px 44px rgba(30, 50, 120, .18); }
+.prose .task-list-item { padding: 6px 10px; border-radius: 10px; transition: background .2s; }
+.prose .task-list-item input { cursor: pointer; }
+.prose .task-list-item.done { background: color-mix(in srgb, var(--ok) 10%, transparent); color: var(--mute); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ok) 60%, transparent); }
+
+/* 內嵌解說圖 */
+.prose figure.diagram { margin: 20px 0; background: var(--card); border-radius: 16px; box-shadow: var(--shadow-sm); padding: 12px; }
+.prose figure.diagram svg { display: block; width: 100%; height: auto; }
+.prose figure.diagram figcaption { padding: 6px 4px 0; }
+
+/* 進場動畫：只有在 JS 加上 .anim 時才會先隱藏；沒有 JS 或減少動態時一律完整顯示 */
+.anim .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.anim .reveal.in-view { opacity: 1; transform: none; }
+.anim figure.diagram:not(.in-view) .a-fade,
+.anim figure.diagram:not(.in-view) .a-rise,
+.anim figure.diagram:not(.in-view) .a-drop,
+.anim figure.diagram:not(.in-view) .a-pop { opacity: 0; }
+.anim figure.diagram.in-view .a-fade { animation: pp-fade .7s ease both; animation-delay: var(--d, 0s); }
+.anim figure.diagram.in-view .a-rise { animation: pp-rise .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); }
+.anim figure.diagram.in-view .a-drop { animation: pp-drop .9s cubic-bezier(.5,0,.2,1) both; animation-delay: var(--d, 0s); }
+.anim figure.diagram.in-view .a-pop { animation: pp-pop .5s cubic-bezier(.2,1.4,.4,1) both; animation-delay: var(--d, 0s); transform-box: fill-box; transform-origin: center; }
+.anim figure.diagram.in-view .a-pulse { animation: pp-pulse 1.6s ease-in-out 3; animation-delay: var(--d, 0s); }
+.anim figure.diagram .a-draw { stroke-dashoffset: 0; }
+.anim figure.diagram.in-view .a-draw { animation: pp-draw 1.2s linear both; animation-delay: var(--d, 0s); }
+.anim figure.diagram.in-view .a-grow-x { animation: pp-grow-x .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); transform-box: fill-box; transform-origin: left center; }
+.anim figure.diagram.in-view .a-grow-y { animation: pp-grow-y .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); transform-box: fill-box; transform-origin: center bottom; }
+@keyframes pp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pp-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes pp-drop { 0% { opacity: 0; transform: translateY(-60px); } 60% { opacity: 1; transform: translateY(4px); } 100% { opacity: 1; transform: none; } }
+@keyframes pp-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes pp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes pp-draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+@keyframes pp-grow-x { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes pp-grow-y { from { transform: scaleY(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card, .cat, #to-top { transition: none; } .card:hover { transform: none; } }
+
+/* 小工具 */
+.prose .tool { margin: 20px 0; padding: 18px; border-radius: 18px; background: linear-gradient(160deg, var(--soft), var(--card)); box-shadow: var(--shadow); border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); }
+.prose .tool > :last-child { margin-bottom: 0; }
+.tool-ui { display: grid; gap: 14px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); }
+.tool-h { font-weight: 900; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+.tool-h::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, #3a5ae0, #ff6fae); }
+.tool-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .tool-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tf { display: grid; gap: 4px; font-size: .8rem; color: var(--mute); }
+.tf-in { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; }
+.tf-in:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.tf input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--fg); font: inherit; font-size: 1rem; padding: 8px 0; font-variant-numeric: tabular-nums; outline: none; }
+.tf em { font-style: normal; font-size: .75rem; }
+.tool-out { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tool-out > div { background: var(--card); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow-sm); }
+.tool-out small { display: block; font-size: .75rem; color: var(--mute); }
+.tool-out b { font-size: 1.2rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tool-vis { width: 100%; max-width: 360px; height: auto; justify-self: center; }
+.tool-vis rect { transition: all .35s cubic-bezier(.2,.8,.2,1); }
+.tool-err { margin: 0; color: var(--hot); font-size: .85rem; }

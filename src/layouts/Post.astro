@@ -52,6 +52,7 @@ const ld = [
 ---
 <Base title={d.title} description={d.description} path={path} ogImage={d.cover.replace(/\.svg$/, '.png')} ogType="article">
   <JsonLd slot="head" data={ld} />
+  <div id="read-progress" aria-hidden="true"></div>
   <div class="container art" style={`--pc:${c.color}`}>
     <article>
       <Breadcrumbs items={crumbs} />

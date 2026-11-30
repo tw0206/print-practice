@@ -34,7 +34,21 @@ describe('建置結果', () => {
     const s = read(SAMPLE);
     expect(s).toContain('id="原理圖解"');
     expect(s).toMatch(/<div class="table-wrap"><table>/);
-    expect(s).toContain('src="/print-practice/images/sample-bleed/diagram.svg"');
+    expect(s).toContain('src="/print-practice/images/sample-bleed/cover.svg"');
+    expect(s).not.toContain('**');
+  });
+  it('文章頁有閱讀進度條', () => { expect(read(SAMPLE)).toContain('id="read-progress"'); });
+  it('文章內的 SVG 解說圖會內嵌（AI 讀得到圖中文字），並有圖說', () => {
+    const s = read(SAMPLE);
+    expect(s).toMatch(/<figure class="diagram"[^>]*>\s*<svg[\s\S]*?有留出血[\s\S]*?<\/svg>\s*<figcaption>有留出血與沒留出血的裁切結果比較<\/figcaption>/);
+    expect(s).toMatch(/<svg[^>]*role="img"[^>]*aria-label="有留出血與沒留出血的裁切結果比較"/);
+  });
+  it('多張內嵌 SVG 的 id 不會互相衝突', () => {
+    const ids = [...read(SAMPLE).matchAll(/<svg[\s\S]*?<\/svg>/g)].flatMap((m) => [...m[0].matchAll(/\sid="([^"]+)"/g)].map((x) => x[1]));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+  it('小工具有不需要 JavaScript 也看得懂的說明', () => {
+    expect(read(SAMPLE)).toMatch(/data-tool="bleed-calc"[\s\S]*?完稿尺寸＝成品尺寸＋出血×2/);
   });
   it('必要頁面都存在', () => {
     for (const p of ['index.html', 'about/index.html', 'archive/index.html', 'category/prepress/index.html', '404.html']) {

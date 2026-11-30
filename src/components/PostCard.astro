@@ -6,7 +6,7 @@ interface Props { post: Post }
 const { post } = Astro.props;
 const c = CATEGORY_INFO[post.data.category];
 ---
-<a class="card" href={u(`posts/${post.id}/`)} style={`--pc:${c.color}`}>
+<a class="card reveal" href={u(`posts/${post.id}/`)} style={`--pc:${c.color}`}>
   <div class="thumb"><img src={u(post.data.cover)} alt={post.data.coverAlt} loading="lazy" width="640" height="360" /></div>
   <div class="cbody">
     <span class="pill">{c.name}</span>

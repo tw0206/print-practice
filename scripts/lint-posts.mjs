@@ -68,6 +68,7 @@ export function lintPost(text, filename) {
   const partner = (text.match(/mvp\.xying\.tw/g) || []).length;
   if (partner > MAX_PARTNER_LINKS) errs.push(`印刷配連結出現 ${partner} 次，最多 ${MAX_PARTNER_LINKS} 次`);
 
+  if (/[\p{P}]\*\*(?=[^\s\p{P}*])/u.test(body)) errs.push('粗體寫法「**重點：**文字」不會變粗體，請改成「**重點**：文字」');
   if (/!\[\s*\]\(/.test(body)) errs.push('有圖片缺少 alt 文字（![說明](路徑)）');
   if (/<img\b(?![^>]*alt="[^"]+")[^>]*>/.test(body)) errs.push('有 <img> 缺少 alt 文字');
   if (!fm.coverAlt) errs.push('缺少 coverAlt（封面圖說明）');

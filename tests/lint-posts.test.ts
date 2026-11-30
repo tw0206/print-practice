@@ -56,6 +56,9 @@ describe('lintPost 其他規則', () => {
   it('publishDate 沒寫時區會報錯', () => {
     expect(lintPost(fm({ date: '2026-12-08T09:30:00' }) + body(), 'a.md').join()).toContain('+08:00');
   });
+  it('粗體結尾緊接中文會報錯（Markdown 不會變粗體）', () => {
+    expect(lintPost(fm() + body('**重點：**這樣不會變粗體'), 'a.md').join()).toContain('粗體');
+  });
   it('缺 topic 會報錯', () => {
     expect(lintPost(fm().replace(/topic: bleed\r?\n/, '') + body(), 'a.md').join()).toContain('topic');
   });
