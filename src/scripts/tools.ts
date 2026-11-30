@@ -52,7 +52,126 @@ const bleedCalc: Tool = (root) => {
   calc();
 };
 
-const TOOLS: Record<string, Tool> = { 'bleed-calc': bleedCalc };
+function select(id: string, label: string, opts: [string, string][]) {
+  return `<label class="tf" for="${id}"><span>${label}</span><span class="tf-in"><select id="${id}">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></span></label>`;
+}
+function numField(id: string, label: string, value: number, unit: string, step = '1') {
+  return field(id, label, value, unit).replace('step="0.5"', `step="${step}"`);
+}
+
+/** 磅數與克重換算：令重（磅）× 453.6 ÷（500 × 全開面積 m²） */
+const SHEET_M2: Record<string, number> = { '46': 0.787 * 1.092, kiku: 0.635 * 0.889 };
+const paperWeight: Tool = (root) => {
+  const ui = document.createElement('div');
+  ui.className = 'tool-ui';
+  ui.innerHTML = `
+    <div class="tool-h">磅數與克重換算</div>
+    <div class="tool-row tool-row-3">${select('pw-size', '全開規格', [['46', '四六版（31×43 吋）'], ['kiku', '菊版（25×35 吋）']])}${numField('pw-lb', '磅數', 150, '磅')}${numField('pw-g', '克重', 158, 'g/m²')}</div>
+    <div class="tool-out" aria-live="polite">
+      <div><small>換算結果</small><b id="pw-out">—</b></div>
+      <div><small>這個規格 1 磅約等於</small><b id="pw-k">—</b></div>
+    </div>
+    <p class="tool-err" id="pw-err" hidden>請輸入大於 0 的數字。</p>`;
+  root.prepend(ui);
+  const $ = <T extends HTMLElement>(id: string) => ui.querySelector<T>(`#${id}`)!;
+  const k = () => 453.6 / (500 * SHEET_M2[$<HTMLSelectElement>('pw-size').value]);
+  const show = (lb: number, g: number) => {
+    $('pw-out').textContent = `${fmt(lb)} 磅 ≈ ${fmt(g)} g/m²`;
+    $('pw-k').textContent = `${k().toFixed(2)} g/m²`;
+  };
+  const fromLb = () => {
+    const lb = num($<HTMLInputElement>('pw-lb').value);
+    const bad = !(lb > 0);
+    $('pw-err').toggleAttribute('hidden', !bad);
+    if (bad) return;
+    const g = Math.round(lb * k());
+    $<HTMLInputElement>('pw-g').value = String(g);
+    show(lb, g);
+  };
+  const fromG = () => {
+    const g = num($<HTMLInputElement>('pw-g').value);
+    const bad = !(g > 0);
+    $('pw-err').toggleAttribute('hidden', !bad);
+    if (bad) return;
+    const lb = Math.round(g / k());
+    $<HTMLInputElement>('pw-lb').value = String(lb);
+    show(lb, g);
+  };
+  $('pw-lb').addEventListener('input', fromLb);
+  $('pw-g').addEventListener('input', fromG);
+  $('pw-size').addEventListener('change', fromLb);
+  fromLb();
+};
+
+/** 印量單價試算：單價＝（固定成本＋每張成本×數量）÷數量 */
+const QTYS = [100, 300, 500, 1000, 2000, 5000];
+const unitPrice: Tool = (root) => {
+  const ui = document.createElement('div');
+  ui.className = 'tool-ui';
+  ui.innerHTML = `
+    <div class="tool-h">印量單價試算</div>
+    <div class="tool-row tool-row-3">${numField('up-fix', '固定成本', 1500, '元', '100')}${numField('up-var', '每張成本', 0.8, '元', '0.1')}${numField('up-q', '你的數量', 1000, '張', '100')}</div>
+    <div class="tool-out" aria-live="polite">
+      <div><small>總價</small><b id="up-total">—</b></div>
+      <div><small>每張單價</small><b id="up-unit">—</b></div>
+    </div>
+    <div class="tool-bars" id="up-bars" aria-hidden="true"></div>
+    <p class="tool-err" id="up-err" hidden>請輸入 0 以上的數字，數量要大於 0。</p>`;
+  root.prepend(ui);
+  const $ = <T extends HTMLElement>(id: string) => ui.querySelector<T>(`#${id}`)!;
+  const money = (n: number) => (n >= 100 ? Math.round(n).toLocaleString('zh-TW') : n.toFixed(2).replace(/\.?0+$/, ''));
+  const calc = () => {
+    const f = num($<HTMLInputElement>('up-fix').value), v = num($<HTMLInputElement>('up-var').value), q = num($<HTMLInputElement>('up-q').value);
+    const bad = [f, v, q].some(Number.isNaN) || q === 0;
+    $('up-err').toggleAttribute('hidden', !bad);
+    if (bad) return;
+    $('up-total').textContent = `${money(f + v * q)} 元`;
+    $('up-unit').textContent = `${money((f + v * q) / q)} 元`;
+    const qs = [...new Set([...QTYS, q])].sort((a, b) => a - b);
+    const units = qs.map((n) => (f + v * n) / n);
+    const max = Math.max(...units);
+    $('up-bars').innerHTML = qs.map((n, i) => `<div class="tb${n === q ? ' on' : ''}"><i style="height:${Math.max(4, (units[i] / max) * 100)}%"></i><em>${money(units[i])}</em><span>${n.toLocaleString('zh-TW')}</span></div>`).join('');
+  };
+  ui.addEventListener('input', calc);
+  calc();
+};
+
+/** 書背厚度計算機：頁數補到 4 的倍數 → 張數 × 紙厚 ＋ 封面 × 2 */
+const spineCalc: Tool = (root) => {
+  const ui = document.createElement('div');
+  ui.className = 'tool-ui';
+  ui.innerHTML = `
+    <div class="tool-h">書背厚度計算機</div>
+    <div class="tool-row tool-row-3">${numField('sc-p', '內頁頁數', 120, '頁', '4')}${select('sc-paper', '內頁紙張（參考紙厚）', [['0.1', '道林紙 80 磅（約 0.10mm）'], ['0.09', '道林紙 70 磅（約 0.09mm）'], ['0.13', '道林紙 100 磅（約 0.13mm）'], ['0.09', '銅版紙 100 磅（約 0.09mm）'], ['0.13', '銅版紙 150 磅（約 0.13mm）'], ['custom', '自己輸入紙厚']])}${numField('sc-t', '每張紙厚', 0.1, 'mm', '0.01')}</div>
+    <div class="tool-row tool-row-3">${numField('sc-c', '封面紙厚', 0.3, 'mm', '0.05')}</div>
+    <div class="tool-out" aria-live="polite">
+      <div><small>書背厚度</small><b id="sc-out">—</b></div>
+      <div><small>建議裝訂</small><b id="sc-bind">—</b></div>
+    </div>
+    <p class="tool-note" id="sc-note"></p>
+    <p class="tool-err" id="sc-err" hidden>請輸入大於 0 的頁數與紙厚。</p>`;
+  root.prepend(ui);
+  const $ = <T extends HTMLElement>(id: string) => ui.querySelector<T>(`#${id}`)!;
+  const sel = $<HTMLSelectElement>('sc-paper'), t = $<HTMLInputElement>('sc-t');
+  sel.addEventListener('change', () => { if (sel.value !== 'custom') t.value = sel.value; calc(); });
+  t.addEventListener('input', () => { sel.value = 'custom'; });
+  const calc = () => {
+    const p = num($<HTMLInputElement>('sc-p').value), th = num(t.value), c = num($<HTMLInputElement>('sc-c').value);
+    const bad = !(p > 0) || !(th > 0) || Number.isNaN(c);
+    $('sc-err').toggleAttribute('hidden', !bad);
+    if (bad) return;
+    const pages = Math.ceil(p / 4) * 4;
+    const mm = (pages / 2) * th + c * 2;
+    $('sc-out').textContent = `${mm.toFixed(1)} mm`;
+    // 騎馬釘含封面約 64 頁以內；膠裝內頁約 48 頁以上
+    $('sc-bind').textContent = pages < 48 ? '騎馬釘' : pages + 4 <= 64 ? '騎馬釘或膠裝' : '膠裝或穿線膠裝';
+    $('sc-note').textContent = `頁數以 ${pages} 頁計算（補到 4 的倍數），共 ${pages / 2} 張內頁。紙厚只是參考值，完稿前請向印刷廠確認實際紙厚。`;
+  };
+  ui.addEventListener('input', calc);
+  calc();
+};
+
+const TOOLS: Record<string, Tool> = { 'bleed-calc': bleedCalc, 'paper-weight': paperWeight, 'unit-price': unitPrice, 'spine-calc': spineCalc };
 
 export function mountTools(doc: Document) {
   doc.querySelectorAll<HTMLElement>('.tool[data-tool]').forEach((el) => {

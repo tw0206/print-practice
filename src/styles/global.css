@@ -212,3 +212,16 @@ h1, h2, h3, h4 { text-wrap: balance; line-height: 1.4; }
 .tool-vis { width: 100%; max-width: 360px; height: auto; justify-self: center; }
 .tool-vis rect { transition: all .35s cubic-bezier(.2,.8,.2,1); }
 .tool-err { margin: 0; color: var(--hot); font-size: .85rem; }
+
+/* 小工具：三欄列、下拉選單、單價長條、說明 */
+.tool-row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 560px) { .tool-row-3 { grid-template-columns: minmax(0, 1fr); } }
+.tf select { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--fg); font: inherit; font-size: .95rem; padding: 9px 0; outline: none; }
+.tf select option { color: #13204a; }
+.tool-bars { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding-top: 4px; }
+.tool-bars .tb { flex: 1; min-width: 0; height: 100%; display: grid; grid-template-rows: 1fr auto auto; align-items: end; text-align: center; font-size: .72rem; color: var(--mute); font-variant-numeric: tabular-nums; }
+.tool-bars .tb i { display: block; border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, var(--accent) 35%, transparent); transition: height .35s ease; }
+.tool-bars .tb.on i { background: linear-gradient(180deg, #ff6fae, var(--accent)); }
+.tool-bars .tb.on { color: var(--fg); font-weight: 700; }
+.tool-bars em { font-style: normal; }
+.tool-note { margin: 0; font-size: .85rem; color: var(--mute); }

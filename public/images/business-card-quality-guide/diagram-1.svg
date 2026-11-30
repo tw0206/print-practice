@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" font-family="Noto Sans TC, Noto Sans CJK TC, Microsoft JhengHei, sans-serif">
+<rect width="720" height="400" fill="#ffffff"/>
+
+<path class="a-rise" style="--d:.0s" d="M80 330 L640 330 L590 250 L130 250 Z" fill="#c9f0e2"/>
+<path class="a-rise" style="--d:.3s" d="M140 240 L580 240 L530 160 L190 160 Z" fill="#cfe2ff"/>
+<path class="a-rise" style="--d:.6s" d="M200 150 L520 150 L470 70 L250 70 Z" fill="#ffd3e8"/>
+<text class="a-fade" style="--d:0.2s" x="360" y="300" text-anchor="middle" font-size="24" font-weight="900" fill="#0b6e4d">紙張：厚度與觸感（打底）</text><text class="a-fade" style="--d:0.5s" x="360" y="210" text-anchor="middle" font-size="24" font-weight="900" fill="#2747c9">留白：版面乾淨（骨架）</text><text class="a-fade" style="--d:0.8s" x="360" y="120" text-anchor="middle" font-size="24" font-weight="900" fill="#d6336c">加工：一兩種就好</text><text x="360" y="380" text-anchor="middle" font-size="22" fill="#5f6a8a">先把下層做好，上層才有意義</text></svg>

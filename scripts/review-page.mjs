@@ -11,7 +11,7 @@ const OUT = '.review-build';
 const BASE = '/print-practice';
 const now = new Date();
 
-execSync(`npx astro build --outDir ${OUT}`, { stdio: 'inherit', env: { ...process.env, PREVIEW_ALL: '1' } });
+if (!process.env.REVIEW_SKIP_BUILD) execSync(`npx astro build --outDir ${OUT}`, { stdio: 'inherit', env: { ...process.env, PREVIEW_ALL: '1' } });
 
 const dir = 'src/content/posts';
 const queued = readPosts(dir)
@@ -31,6 +31,9 @@ let css = '';
 const sampleHtml = queued[0] ? readFileSync(join(OUT, 'posts', queued[0].slug, 'index.html'), 'utf8') : '';
 for (const m of sampleHtml.matchAll(/<link rel="stylesheet" href="\/print-practice(\/_astro\/[^"]+\.css)"/g)) css += readFileSync(join(OUT, m[1]), 'utf8');
 for (const m of sampleHtml.matchAll(/<style>([\s\S]*?)<\/style>/g)) css += m[1];
+// 全站互動腳本（小工具、解說圖動畫、檢查清單）也內嵌，看稿時才能實際操作
+let js = '';
+for (const m of sampleHtml.matchAll(/<script type="module" src="\/print-practice(\/_astro\/[^"]+\.js)"/g)) js += readFileSync(join(OUT, m[1]), 'utf8');
 
 const fmt = (d) => new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', weekday: 'short' }).format(d);
 const sections = queued.map((p, i) => {
@@ -56,7 +59,8 @@ body{padding-block:24px}
   <header class="rv-head"><h1>印刷實務室看稿（${queued.length} 篇）</h1><p>依上線順序排列。每篇看完回覆「第 N 篇可以」或要改的地方即可。</p>
   <nav class="rv-toc">${queued.map((p, i) => `<a href="#p${i + 1}">第 ${i + 1} 篇｜${fmt(p.date)}｜${p.title}</a>`).join('')}</nav></header>
   ${sections.join('\n')}
-</div>`;
+</div>
+${js ? `<script type="module">${js.replace(/<\/script/gi, '<\\/script')}</script>` : ''}`;
 
 mkdirSync('review', { recursive: true });
 writeFileSync('review/index.html', page);

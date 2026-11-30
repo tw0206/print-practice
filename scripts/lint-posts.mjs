@@ -5,7 +5,8 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const REQUIRED_SECTIONS = ['真實案例', '原理圖解', '常見錯誤', '發包前檢查清單', '總結'];
+// 第一段：有可查證的真實事件寫「真實案例」，整理自製稿須知等通則的寫「常見情境」，不可把情境寫成真實案例
+export const REQUIRED_SECTIONS = [['真實案例', '常見情境'], '原理圖解', '常見錯誤', '發包前檢查清單', '總結'];
 export const MIN_CHARS = 1800;
 export const MAX_PARTNER_LINKS = 2;
 export const TOPIC_GAP_DAYS = 56;      // 同一主題至少間隔 8 週
@@ -68,13 +69,17 @@ export function lintPost(text, filename) {
   const partner = (text.match(/mvp\.xying\.tw/g) || []).length;
   if (partner > MAX_PARTNER_LINKS) errs.push(`印刷配連結出現 ${partner} 次，最多 ${MAX_PARTNER_LINKS} 次`);
 
-  if (/[\p{P}]\*\*(?=[^\s\p{P}*])/u.test(body)) errs.push('粗體寫法「**重點：**文字」不會變粗體，請改成「**重點**：文字」');
+  // 成對比對粗體，結尾是標點、後面又緊接文字（非空白、非標點）時，Markdown 不會把它變粗體
+  if ([...body.matchAll(/\*\*([^*\n]+)\*\*/gu)].some((m) => /\p{P}$/u.test(m[1]) && /^[^\s\p{P}*]/u.test(body.slice(m.index + m[0].length)))) errs.push('粗體寫法「**重點：**文字」不會變粗體，請改成「**重點**：文字」');
   if (/!\[\s*\]\(/.test(body)) errs.push('有圖片缺少 alt 文字（![說明](路徑)）');
   if (/<img\b(?![^>]*alt="[^"]+")[^>]*>/.test(body)) errs.push('有 <img> 缺少 alt 文字');
   if (!fm.coverAlt) errs.push('缺少 coverAlt（封面圖說明）');
 
   const h2 = [...body.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]);
-  for (const s of REQUIRED_SECTIONS) if (!h2.some((h) => h.includes(s))) errs.push(`缺少段落「## ${s}」`);
+  for (const s of REQUIRED_SECTIONS) {
+    const alts = [s].flat();
+    if (!h2.some((h) => alts.some((a) => h.includes(a)))) errs.push(`缺少段落「## ${alts.join('」或「## ')}」`);
+  }
 
   if (!fm.topic || !/^[a-z0-9-]+$/.test(fm.topic)) errs.push('缺少 topic（主題代稱，小寫英文，例如 bleed），用來檢查主題重複');
   const rawDate = text.match(/^publishDate:\s*(\S+)/m)?.[1] ?? '';
@@ -90,6 +95,13 @@ export function lintPost(text, filename) {
 }
 
 /** 檢查整批文章（含跨檔規則）。files: {name, text}[] */
+/** src/scripts/tools.ts 裡 TOOLS 登記的小工具名稱 */
+function knownTools() {
+  const src = existsSync('src/scripts/tools.ts') ? readFileSync('src/scripts/tools.ts', 'utf8') : '';
+  const body = src.match(/const TOOLS[^{]*\{([^}]*)\}/)?.[1] ?? '';
+  return new Set([...body.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]));
+}
+
 export function lintAll(files, { checkFiles = true, publicDir = 'public' } = {}) {
   const out = [];
   const seen = new Map();
@@ -104,6 +116,8 @@ export function lintAll(files, { checkFiles = true, publicDir = 'public' } = {})
     if (checkFiles) {
       const refs = [fm.cover, ...[...f.text.matchAll(/\]\((\/images\/[^)\s]+)\)/g)].map((m) => m[1])].filter(Boolean);
       for (const r of refs) if (!existsSync(join(publicDir, r))) out.push(`${f.name}：找不到圖片 public${r}`);
+      const known = knownTools();
+      for (const m of f.text.matchAll(/data-tool="([^"]+)"/g)) if (!known.has(m[1])) out.push(`${f.name}：小工具「${m[1]}」不存在，請先在 src/scripts/tools.ts 的 TOOLS 加上`);
     }
   }
   // 跨篇重複檢查

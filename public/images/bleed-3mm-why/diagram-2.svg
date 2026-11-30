@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 470" font-family="Noto Sans TC, Noto Sans CJK TC, Microsoft JhengHei, sans-serif">
+<rect width="720" height="470" fill="#ffffff"/>
+<defs><linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a5ae0"/><stop offset="1" stop-color="#2747c9"/></linearGradient></defs>
+
+<rect class="a-fade" x="120" y="30" width="480" height="300" fill="#ffd3e8" stroke="#ff6fae" stroke-width="3" stroke-dasharray="10 7"/>
+<rect class="a-pop" style="--d:.3s" x="135" y="45" width="450" height="270" fill="url(#ink)"/>
+<rect class="a-draw" style="--d:.7s" x="150" y="60" width="420" height="240" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="8 6"/>
+<text class="a-fade" style="--d:1s" x="360" y="170" text-anchor="middle" font-size="30" font-weight="700" fill="#ffffff">名片內容</text><text class="a-fade" style="--d:1.1s" x="360" y="214" text-anchor="middle" font-size="22" fill="#dfe6ff">文字放在白色虛線以內</text>
+<g class="a-rise" style="--d:1.3s">
+<rect x="70" y="362" width="30" height="20" fill="#ffd3e8" stroke="#ff6fae" stroke-width="2" stroke-dasharray="5 3"/><text x="110" y="380" text-anchor="start" font-size="22" fill="#13204a">出血線 96×60mm（背景延伸到這裡）</text>
+<rect x="70" y="397" width="30" height="20" fill="#2747c9"/><text x="110" y="415" text-anchor="start" font-size="22" fill="#13204a">裁切線 90×54mm（成品尺寸）</text>
+<rect x="70" y="432" width="30" height="20" fill="#2747c9" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3"/><text x="110" y="450" text-anchor="start" font-size="22" fill="#13204a">安全線 84×48mm（文字、Logo 放裡面）</text>
+</g>
+</svg>

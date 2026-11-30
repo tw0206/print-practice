@@ -59,6 +59,13 @@ describe('lintPost 其他規則', () => {
   it('粗體結尾緊接中文會報錯（Markdown 不會變粗體）', () => {
     expect(lintPost(fm() + body('**重點：**這樣不會變粗體'), 'a.md').join()).toContain('粗體');
   });
+  it('第一段可以用「常見情境」取代「真實案例」', () => {
+    expect(lintPost(fm() + body().replace('## 真實案例', '## 常見情境'), 'good-post.md')).toEqual([]);
+    expect(lintPost(fm() + body().replace('## 真實案例', '## 前言'), 'good-post.md').join()).toContain('常見情境');
+  });
+  it('標點後面接粗體開頭是正常寫法，不報錯', () => {
+    expect(lintPost(fm() + body('說明：**這是重點**。\n**數位印刷**：原理，**不需要製版**。'), 'good-post.md')).toEqual([]);
+  });
   it('缺 topic 會報錯', () => {
     expect(lintPost(fm().replace(/topic: bleed\r?\n/, '') + body(), 'a.md').join()).toContain('topic');
   });
