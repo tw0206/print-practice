@@ -1,0 +1,20 @@
+---
+import { SITE } from '../data/site';
+import { u } from '../lib/url';
+import { CATEGORY_INFO } from '../data/categories';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container ft">
+    <div>
+      <b>{SITE.name}</b>
+      <p>{SITE.tagline}</p>
+      <p class="small">作者阿墨是印刷媒合產業的業內人士，與{SITE.partner.name}有合作關係，詳見<a href={u('about/')}>關於本站</a>。</p>
+    </div>
+    <nav aria-label="分類">{Object.entries(CATEGORY_INFO).map(([k, c]) => <a href={u(`category/${k}/`)}>{c.name}</a>)}</nav>
+    <div class="small">
+      <a href={u('archive/')}>全部文章</a>・<a href={u('rss.xml')}>RSS</a>・<a href={u('sitemap-index.xml')}>網站地圖</a>
+      <br />© {year} {SITE.name}
+    </div>
+  </div>
+</footer>

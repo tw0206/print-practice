@@ -1,5 +1,66 @@
 ---
+import Base from '../layouts/Base.astro';
+import HeroArt from '../components/HeroArt.astro';
+import CatIcon from '../components/CatIcon.astro';
+import PostCard from '../components/PostCard.astro';
+import AuthorCard from '../components/AuthorCard.astro';
 import { getPublishedPosts } from '../lib/posts';
+import { CATEGORY_INFO, type CategoryKey } from '../data/categories';
+import { SITE } from '../data/site';
+import { u } from '../lib/url';
+
 const posts = await getPublishedPosts();
+const [feat, ...rest] = posts;
+const latest = rest.slice(0, 6);
+const counts = Object.fromEntries(Object.keys(CATEGORY_INFO).map((k) => [k, posts.filter((p) => p.data.category === k).length]));
+const faqs = posts.flatMap((p) => p.data.faq.slice(0, 1).map((f) => ({ q: f.q, href: u(`posts/${p.id}/`) }))).slice(0, 5);
 ---
-<html lang="zh-Hant-TW"><body><h1>印刷實務室</h1><p>{posts.length}</p></body></html>
+<Base path="">
+  <section class="hero">
+    <div class="container">
+      <div>
+        {feat ? (
+          <>
+            <span class="kicker">{CATEGORY_INFO[feat.data.category].name}・最新文章</span>
+            <h1>{feat.data.title}</h1>
+            <p>{feat.data.description}</p>
+            <a class="btn" href={u(`posts/${feat.id}/`)}>閱讀全文 →</a>
+          </>
+        ) : (
+          <>
+            <span class="kicker">{SITE.en}</span>
+            <h1>{SITE.name}</h1>
+            <p>{SITE.tagline}。第一篇文章即將上線。</p>
+          </>
+        )}
+      </div>
+      <HeroArt />
+    </div>
+  </section>
+
+  <section class="sec container" aria-labelledby="cat-h">
+    <div class="sec-h"><h2 id="cat-h">依主題找</h2><span>7 個分類</span></div>
+    <div class="cats">
+      {(Object.keys(CATEGORY_INFO) as CategoryKey[]).map((k) => (
+        <a class="cat" href={u(`category/${k}/`)} style={`--pc:${CATEGORY_INFO[k].color}`}>
+          <CatIcon cat={k} /><b>{CATEGORY_INFO[k].name}</b><small>{counts[k]} 篇</small>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec container" aria-labelledby="new-h">
+    <div class="sec-h"><h2 id="new-h">最新文章</h2><a href={u('archive/')}>全部文章 →</a></div>
+    {latest.length > 0 ? <div class="cards">{latest.map((p) => <PostCard post={p} />)}</div> : <p class="empty">每週二、四上午更新，敬請期待。</p>}
+  </section>
+
+  <section class="sec container">
+    <div class="split">
+      <div class="box">
+        <h2 class="box-h">大家最常問</h2>
+        {faqs.length > 0 ? <ul class="rel">{faqs.map((f) => <li><a href={f.href} style="--pc:var(--hot)"><i aria-hidden="true"></i>{f.q}</a></li>)}</ul> : <p class="small">文章上線後，這裡會整理最常見的印刷問題。</p>}
+      </div>
+      <div class="box"><h2 class="box-h">關於阿墨</h2><AuthorCard /></div>
+    </div>
+  </section>
+</Base>

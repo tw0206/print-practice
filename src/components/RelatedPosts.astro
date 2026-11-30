@@ -1,0 +1,15 @@
+---
+import type { Post } from '../lib/posts';
+import { CATEGORY_INFO } from '../data/categories';
+import { u } from '../lib/url';
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+---
+{posts.length > 0 && (
+  <div class="box">
+    <h2 class="box-h">相關文章</h2>
+    <ul class="rel">
+      {posts.map((p) => <li><a href={u(`posts/${p.id}/`)} style={`--pc:${CATEGORY_INFO[p.data.category].color}`}><i aria-hidden="true"></i>{p.data.title}</a></li>)}
+    </ul>
+  </div>
+)}

@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE } from '../data/site';
+import { u } from '../lib/url';
+---
+<Base title="關於阿墨與本站" description="印刷實務室的作者阿墨是印刷媒合產業的業內人士，這裡說明本站的寫作方式與利益揭露。" path="about/">
+  <section class="page-head"><div class="container">
+    <Breadcrumbs items={[{ name: '首頁', href: u() }, { name: '關於' }]} />
+    <h1>關於阿墨與本站</h1>
+    <p>{SITE.tagline}</p>
+  </div></section>
+  <section class="sec container">
+    <div class="prose">
+      <h2>我是誰</h2>
+      <p>我是阿墨，在印刷媒合產業工作。每天的工作是幫客戶找到適合的印刷廠，也因此常常看到同樣的問題一再發生：檔案沒留出血被退件、紙張選太薄、報價看不懂、交期估錯。</p>
+      <p>這些問題其實大多可以在發包前避免。印刷實務室就是把這些實務經驗整理成文章，讓第一次發包的人也能少走冤枉路。</p>
+
+      <h2>文章怎麼寫</h2>
+      <ul>
+        <li>每篇文章都從真實發生過的案例出發。案例來自公開的網路討論與印刷業者的分享，經改寫並隱去個人資料，文末附上出處。</li>
+        <li>數字與規格（例如出血尺寸、紙張磅數）以業界常見做法為準。不同印刷廠規格可能不同，發包前請以印刷廠提供的規格為準。</li>
+        <li>文章會不定期更新，更新日期標示在標題下方。</li>
+      </ul>
+
+      <h2>利益揭露</h2>
+      <div class="warn">
+        <p><strong>請注意：</strong>我任職於印刷媒合產業，與印刷媒合平台「<a href={SITE.partner.url} rel="noopener" target="_blank">{SITE.partner.name}</a>」有合作關係。部分文章會在適合的情境提到印刷配。</p>
+        <p>比較不同發包管道時，我會盡量寫出各自適合的情況，包括印刷配不適合的情況，讓你自己判斷。</p>
+      </div>
+
+      <h2>聯絡與更正</h2>
+      <p>如果發現文章內容有誤，或有想看的主題，歡迎透過<a href={SITE.partner.url} rel="noopener" target="_blank">{SITE.partner.name}官網</a>的聯絡方式告訴我。</p>
+    </div>
+  </section>
+</Base>

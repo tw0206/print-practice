@@ -1,0 +1,16 @@
+---
+import type { Post } from '../lib/posts';
+import { CATEGORY_INFO } from '../data/categories';
+import { u, fmtDate } from '../lib/url';
+interface Props { post: Post }
+const { post } = Astro.props;
+const c = CATEGORY_INFO[post.data.category];
+---
+<a class="card" href={u(`posts/${post.id}/`)} style={`--pc:${c.color}`}>
+  <div class="thumb"><img src={u(post.data.cover)} alt={post.data.coverAlt} loading="lazy" width="640" height="360" /></div>
+  <div class="cbody">
+    <span class="pill">{c.name}</span>
+    <h3>{post.data.title}</h3>
+    <small>{fmtDate(post.data.publishDate)}</small>
+  </div>
+</a>

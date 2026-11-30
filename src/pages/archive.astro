@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { getPublishedPosts } from '../lib/posts';
+import { CATEGORY_INFO } from '../data/categories';
+import { u, fmtDate } from '../lib/url';
+const posts = await getPublishedPosts();
+---
+<Base title="全部文章" description="印刷實務室所有文章列表，依發布日期排列。" path="archive/">
+  <section class="page-head"><div class="container">
+    <Breadcrumbs items={[{ name: '首頁', href: u() }, { name: '全部文章' }]} />
+    <h1>全部文章</h1><p>共 {posts.length} 篇，每週二、四上午更新。</p>
+  </div></section>
+  <section class="sec container">
+    {posts.length > 0 ? (
+      <ul class="archive-list">
+        {posts.map((p) => (
+          <li style={`--pc:${CATEGORY_INFO[p.data.category].color}`}>
+            <time datetime={p.data.publishDate.toISOString()}>{fmtDate(p.data.publishDate)}</time>
+            <div><a href={u(`posts/${p.id}/`)}><b>{p.data.title}</b></a><br /><span class="pill">{CATEGORY_INFO[p.data.category].name}</span></div>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="empty">第一篇文章即將上線。</p>}
+  </section>
+</Base>

@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import CatIcon from '../../components/CatIcon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getPublishedPosts } from '../../lib/posts';
+import { CATEGORY_INFO, type CategoryKey } from '../../data/categories';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return (Object.keys(CATEGORY_INFO) as CategoryKey[]).map((cat) => ({ params: { cat } }));
+}
+const cat = Astro.params.cat as CategoryKey;
+const info = CATEGORY_INFO[cat];
+const posts = (await getPublishedPosts()).filter((p) => p.data.category === cat);
+---
+<Base title={info.name} description={info.desc} path={`category/${cat}/`}>
+  <section class="page-head" style={`--pc:${info.color}`}>
+    <div class="container">
+      <Breadcrumbs items={[{ name: '首頁', href: u() }, { name: info.name }]} />
+      <h1><span style="color:var(--pc);vertical-align:-4px;margin-right:8px;display:inline-block"><CatIcon cat={cat} size={32} /></span>{info.name}</h1>
+      <p>{info.desc}</p>
+    </div>
+  </section>
+  <section class="sec container">
+    {posts.length > 0 ? <div class="cards">{posts.map((p) => <PostCard post={p} />)}</div> : <p class="empty">這個分類的文章即將上線。</p>}
+  </section>
+</Base>

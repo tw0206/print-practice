@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getPublishedPosts } from '../../lib/posts';
+import { u } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({ params: { tag }, props: { posts: posts.filter((p) => p.data.tags.includes(tag)) } }));
+}
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+<Base title={`#${tag}`} description={`印刷實務室中關於「${tag}」的文章。`} path={`tags/${encodeURIComponent(tag!)}/`}>
+  <section class="page-head"><div class="container">
+    <Breadcrumbs items={[{ name: '首頁', href: u() }, { name: `#${tag}` }]} />
+    <h1>#{tag}</h1><p>共 {posts.length} 篇文章</p>
+  </div></section>
+  <section class="sec container"><div class="cards">{posts.map((p) => <PostCard post={p} />)}</div></section>
+</Base>

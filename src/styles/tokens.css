@@ -1,0 +1,27 @@
+/* 選定風格：2 立體插畫（以 B 技術手冊的結構為底）— 2026-11-30 使用者選定
+   淺色底＋粉藍/粉紅柔和漸層、立體明暗插圖、卡片柔和陰影；分類特別色沿用 B 豐富版 */
+:root {
+  --bg: #f5f7ff; --bg2: #ffffff; --fg: #13204a; --mute: #5f6a8a; --line: #e2e7f3;
+  --card: #ffffff; --soft: #eef2ff; --accent: #2747c9; --accent-soft: #e3ebff; --pink: #ff6fae;
+  --hot: #e8590c; --warn-bg: #fff4ea; --ok: #0e9f6e;
+  --shadow: 0 14px 34px rgba(30, 50, 120, .12), 0 2px 6px rgba(30, 50, 120, .06);
+  --shadow-sm: 0 6px 18px rgba(39, 71, 201, .10);
+  --hero-bg: radial-gradient(50% 70% at 85% 30%, #dfe8ff, transparent 70%), radial-gradient(40% 60% at 60% 100%, #ffe6f2, transparent 70%), linear-gradient(180deg, #f3f6ff, #f7f9ff);
+  --c-paper: #0e9f6e; --c-prepress: #2747c9; --c-printing: #d6336c; --c-finishing: #c98a0b;
+  --c-ordering: #7048e8; --c-products: #0b8ea6; --c-cases: #e8590c;
+  --sans: "Noto Sans TC", system-ui, -apple-system, "Microsoft JhengHei", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --radius: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1426; --bg2: #131a33; --fg: #eef2ff; --mute: #a3aeca; --line: #26304f;
+    --card: #1a2342; --soft: #1d2850; --accent: #9db4ff; --accent-soft: #24336b; --pink: #ff8fc2;
+    --hot: #ff8a4c; --warn-bg: #2b1c10; --ok: #3fd19b;
+    --shadow: 0 14px 34px rgba(0, 0, 0, .4); --shadow-sm: 0 6px 18px rgba(0, 0, 0, .35);
+    --hero-bg: radial-gradient(50% 70% at 85% 30%, #24336b, transparent 70%), radial-gradient(40% 60% at 60% 100%, #3a1f3d, transparent 70%), linear-gradient(180deg, #131a33, #141c38);
+    --c-paper: #3fd19b; --c-prepress: #9db4ff; --c-printing: #ff6b9c; --c-finishing: #f0b63c;
+    --c-ordering: #a58bff; --c-products: #3cc6dd; --c-cases: #ff8a4c;
+    color-scheme: dark;
+  }
+}

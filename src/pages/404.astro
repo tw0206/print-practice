@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+---
+<Base title="找不到這一頁" path="404.html" noindex>
+  <section class="page-head"><div class="container">
+    <h1>找不到這一頁</h1>
+    <p>這個網址可能打錯了，或文章已經移到別的地方。</p>
+    <a class="btn" href={u()}>回到首頁</a>
+  </div></section>
+</Base>

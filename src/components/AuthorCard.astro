@@ -1,0 +1,8 @@
+---
+import { SITE } from '../data/site';
+import { u } from '../lib/url';
+---
+<div class="author-card">
+  <div class="avatar" aria-hidden="true">墨</div>
+  <div><a href={u('about/')}><b>{SITE.author.name}</b></a><p>{SITE.author.bio}</p></div>
+</div>

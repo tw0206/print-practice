@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+  <rect width="720" height="300" fill="#ffffff"/>
+  <text x="180" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#0e9f6e">有留出血 ✓</text>
+  <rect x="60" y="60" width="240" height="160" fill="#2747c9"/>
+  <rect x="76" y="76" width="208" height="128" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="180" y="260" text-anchor="middle" font-size="16" fill="#5f6a8a">刀偏 1mm，邊緣仍是藍色</text>
+  <text x="540" y="40" text-anchor="middle" font-size="20" font-weight="700" fill="#e8590c">沒留出血 ✗</text>
+  <rect x="436" y="76" width="208" height="128" fill="#2747c9"/>
+  <rect x="420" y="60" width="240" height="160" fill="none" stroke="#9aa3bd" stroke-width="2" stroke-dasharray="3 4"/>
+  <rect x="428" y="76" width="8" height="128" fill="#ffffff" stroke="#e8590c" stroke-width="2"/>
+  <text x="540" y="260" text-anchor="middle" font-size="16" fill="#5f6a8a">刀偏 1mm，左側露出白邊</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2ff"/><stop offset="1" stop-color="#ffe9f3"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e7edff"/></linearGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4ff"/><stop offset="1" stop-color="#6d86f0"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d95fa"/><stop offset="1" stop-color="#4b63d6"/></linearGradient>
+    <radialGradient id="sh"><stop offset="0" stop-color="#2747c9" stop-opacity=".25"/><stop offset="1" stop-color="#2747c9" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <ellipse cx="760" cy="500" rx="330" ry="56" fill="url(#sh)"/>
+  <path d="M460 330 L760 180 L1060 330 L760 480 Z" fill="url(#top)"/>
+  <path d="M460 330 L760 480 L760 520 L460 370 Z" fill="url(#l)"/>
+  <path d="M1060 330 L760 480 L760 520 L1060 370 Z" fill="url(#r)"/>
+  <path d="M530 330 L760 215 L990 330 L760 445 Z" fill="none" stroke="#ff6fae" stroke-width="3" stroke-dasharray="12 9"/>
+  <path d="M600 330 L760 250 L920 330 L760 410 Z" fill="#2747c9"/>
+  <text x="80" y="140" font-size="30" font-weight="700" fill="#2747c9">完稿與檔案</text>
+  <text x="80" y="210" font-size="58" font-weight="900" fill="#13204a">出血 3mm</text>
+  <text x="80" y="275" font-size="58" font-weight="900" fill="#13204a">為什麼不能省？</text>
+  <text x="80" y="560" font-size="26" fill="#5f6a8a">印刷實務室</text>
+</svg>
