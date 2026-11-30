@@ -17,6 +17,7 @@ sources:
     url: https://example.com/
 cover: /images/sample-bleed/cover.svg
 coverAlt: 封面：出血、裁切線、安全範圍三層示意
+draft: true   # 版型示範與測試用，不會出現在正式網站
 ---
 
 ## 真實案例

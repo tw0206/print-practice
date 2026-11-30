@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const DIST = 'dist';
+const DIST = 'dist-test';
 const read = (p: string) => readFileSync(join(DIST, p), 'utf8');
 const SAMPLE = 'posts/sample-bleed/index.html';
 

@@ -17,6 +17,7 @@ const posts = defineCollection({
     sources: z.array(z.object({ title: z.string(), url: z.string().url() })).min(1),
     cover: z.string(),
     coverAlt: z.string().min(1),
+    draft: z.boolean().default(false),
   }),
 });
 

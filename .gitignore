@@ -6,3 +6,4 @@ review/
 public/og-default.png
 public/images/**/cover.png
 .review-build/
+dist-test/

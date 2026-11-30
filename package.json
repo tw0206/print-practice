@@ -6,9 +6,10 @@
     "dev": "astro dev",
     "build": "node scripts/lint-posts.mjs && node scripts/og-png.mjs && astro build",
     "preview": "astro preview",
-    "test": "vitest run",
+    "test": "node scripts/build-test.mjs && vitest run",
     "lint:posts": "node scripts/lint-posts.mjs",
-    "review": "node scripts/og-png.mjs && node scripts/review-page.mjs"
+    "review": "node scripts/og-png.mjs && node scripts/review-page.mjs",
+    "test:unit": "vitest run tests/posts.test.ts tests/lint-posts.test.ts tests/queue-check.test.ts"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

@@ -1,0 +1,78 @@
+# 印刷實務室：建置並發布到 GitHub Pages
+# - 推送到 main 時：立即發布（未到期的文章不會出現）
+# - 每週二、四台灣時間 09:30（UTC 01:30）：重新建置，讓到期的文章自動上線
+# - 發布後：檢查存稿（剩 ≤ 4 篇開 Issue 提醒）、通知 IndexNow、排程時寫入 heartbeat 讓排程保持啟用
+name: 發布網站
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '30 1 * * 2,4'
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: 安裝中文字型（封面轉 PNG 用）
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+      - run: npm ci
+      - name: 測試
+        run: npm test
+      - name: 建置
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  after:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: 存稿檢查
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/queue-check.mjs
+      - name: 通知 IndexNow
+        run: node scripts/indexnow.mjs
+      - name: 寫入 heartbeat（避免 60 天沒活動被停用排程）
+        if: github.event_name == 'schedule'
+        run: |
+          date -u +%Y-%m-%dT%H:%M:%SZ > .github/heartbeat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/heartbeat
+          git commit -m "chore: heartbeat [skip ci]" || exit 0
+          git push
