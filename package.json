@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/og-png.mjs && astro build",
+    "build": "node scripts/lint-posts.mjs && node scripts/og-png.mjs && astro build",
     "preview": "astro preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint:posts": "node scripts/lint-posts.mjs",
+    "review": "node scripts/og-png.mjs && node scripts/review-page.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
@@ -16,6 +18,7 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "yaml": "^2.9.1"
   }
 }
