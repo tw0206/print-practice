@@ -10,6 +10,10 @@ import RelatedPosts from '../components/RelatedPosts.astro';
 import { CATEGORY_INFO } from '../data/categories';
 import { u, fmtDate, readingMinutes } from '../lib/url';
 import type { Post } from '../lib/posts';
+import JsonLd from '../components/JsonLd.astro';
+import { personLd, breadcrumbLd } from '../lib/schema';
+import { abs } from '../lib/url';
+import { SITE } from '../data/site';
 
 interface Props { post: Post; headings: { depth: number; slug: string; text: string }[]; related: Post[] }
 const { post, headings, related } = Astro.props;
@@ -22,9 +26,32 @@ const crumbs = [
   { name: d.title },
 ];
 const minutes = readingMinutes(post.body ?? '');
+const ld = [
+  {
+    '@type': 'Article',
+    headline: d.title,
+    description: d.description,
+    abstract: d.summary,
+    image: abs(d.cover.replace(/\.svg$/, '.png')),
+    datePublished: d.publishDate.toISOString(),
+    dateModified: (d.updatedDate ?? d.publishDate).toISOString(),
+    inLanguage: 'zh-Hant-TW',
+    articleSection: c.name,
+    keywords: d.tags.join(', '),
+    author: personLd(),
+    publisher: { '@type': 'Organization', name: SITE.name, url: abs(), logo: { '@type': 'ImageObject', url: abs('og-default.png') } },
+    mainEntityOfPage: abs(path),
+    citation: d.sources.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })),
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  breadcrumbLd([{ name: '首頁', path: '' }, { name: c.name, path: `category/${d.category}/` }, { name: d.title, path }]),
+];
 ---
 <Base title={d.title} description={d.description} path={path} ogImage={d.cover.replace(/\.svg$/, '.png')} ogType="article">
-  <slot name="head" slot="head" />
+  <JsonLd slot="head" data={ld} />
   <div class="container art" style={`--pc:${c.color}`}>
     <article>
       <Breadcrumbs items={crumbs} />

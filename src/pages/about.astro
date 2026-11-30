@@ -3,8 +3,11 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { SITE } from '../data/site';
 import { u } from '../lib/url';
+import JsonLd from '../components/JsonLd.astro';
+import { personLd, breadcrumbLd } from '../lib/schema';
 ---
 <Base title="關於阿墨與本站" description="印刷實務室的作者阿墨是印刷媒合產業的業內人士，這裡說明本站的寫作方式與利益揭露。" path="about/">
+  <JsonLd slot="head" data={[{ '@type': 'AboutPage', name: '關於阿墨與本站', mainEntity: personLd() }, personLd(), breadcrumbLd([{ name: '首頁', path: '' }, { name: '關於', path: 'about/' }])]} />
   <section class="page-head"><div class="container">
     <Breadcrumbs items={[{ name: '首頁', href: u() }, { name: '關於' }]} />
     <h1>關於阿墨與本站</h1>

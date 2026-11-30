@@ -8,6 +8,8 @@ import { getPublishedPosts } from '../lib/posts';
 import { CATEGORY_INFO, type CategoryKey } from '../data/categories';
 import { SITE } from '../data/site';
 import { u } from '../lib/url';
+import JsonLd from '../components/JsonLd.astro';
+import { websiteLd, personLd } from '../lib/schema';
 
 const posts = await getPublishedPosts();
 const [feat, ...rest] = posts;
@@ -16,6 +18,7 @@ const counts = Object.fromEntries(Object.keys(CATEGORY_INFO).map((k) => [k, post
 const faqs = posts.flatMap((p) => p.data.faq.slice(0, 1).map((f) => ({ q: f.q, href: u(`posts/${p.id}/`) }))).slice(0, 5);
 ---
 <Base path="">
+  <JsonLd slot="head" data={[websiteLd(), personLd()]} />
   <section class="hero">
     <div class="container">
       <div>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" font-family="Noto Sans TC, Noto Sans CJK TC, Microsoft JhengHei, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2ff"/><stop offset="1" stop-color="#ffe9f3"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e7edff"/></linearGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4ff"/><stop offset="1" stop-color="#6d86f0"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d95fa"/><stop offset="1" stop-color="#4b63d6"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <path d="M640 340 L880 220 L1120 340 L880 460 Z" fill="url(#top)"/>
+  <path d="M640 340 L880 460 L880 495 L640 375 Z" fill="url(#l)"/>
+  <path d="M1120 340 L880 460 L880 495 L1120 375 Z" fill="url(#r)"/>
+  <path d="M760 340 L880 280 L1000 340 L880 400 Z" fill="#2747c9"/>
+  <circle cx="122" cy="196" r="34" fill="#00b3f0" opacity=".9"/><circle cx="162" cy="196" r="34" fill="#ff3d9a" opacity=".85"/><circle cx="142" cy="232" r="34" fill="#ffd400" opacity=".85"/>
+  <text x="80" y="340" font-size="86" font-weight="900" fill="#13204a">印刷實務室</text>
+  <text x="80" y="410" font-size="34" fill="#5f6a8a">想得到的、想不到的印刷知識，都在這</text>
+  <text x="80" y="540" font-size="24" letter-spacing="6" fill="#2747c9">PRINT PRACTICE</text>
+</svg>
