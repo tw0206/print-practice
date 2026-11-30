@@ -171,7 +171,55 @@ const spineCalc: Tool = (root) => {
   calc();
 };
 
-const TOOLS: Record<string, Tool> = { 'bleed-calc': bleedCalc, 'paper-weight': paperWeight, 'unit-price': unitPrice, 'spine-calc': spineCalc };
+/** 解析度計算機：需要像素＝mm ÷ 25.4 × dpi；實際 dpi＝像素 ÷ mm × 25.4 */
+const SIZES: [string, string][] = [['90x54', '名片 90×54mm'], ['148x100', '明信片 148×100mm'], ['148x210', 'A5 148×210mm'], ['210x297', 'A4 210×297mm'], ['297x420', 'A3 297×420mm'], ['420x594', 'A2 420×594mm'], ['custom', '自己輸入尺寸']];
+const resolutionCalc: Tool = (root) => {
+  const ui = document.createElement('div');
+  ui.className = 'tool-ui';
+  ui.innerHTML = `
+    <div class="tool-h">解析度計算機</div>
+    <div class="tool-row tool-row-3">${select('rc-size', '印刷品', SIZES)}${numField('rc-w', '印刷寬', 210, 'mm')}${numField('rc-h', '印刷高', 297, 'mm')}</div>
+    <div class="tool-row tool-row-3">${numField('rc-pw', '圖片寬', 1200, 'px', '10')}${numField('rc-ph', '圖片高', 800, 'px', '10')}${select('rc-dpi', '標準', [['300', '300dpi（近看：名片、DM）'], ['200', '200dpi（海報）'], ['150', '150dpi（遠看：大型海報）']])}</div>
+    <div class="tool-out" aria-live="polite">
+      <div><small>這個尺寸需要的像素</small><b id="rc-need">—</b></div>
+      <div><small>你的圖片印出來約</small><b id="rc-dpi-out">—</b></div>
+    </div>
+    <p class="tool-verdict" id="rc-verdict"></p>
+    <p class="tool-err" id="rc-err" hidden>請輸入大於 0 的數字。</p>`;
+  root.prepend(ui);
+  const $ = <T extends HTMLElement>(id: string) => ui.querySelector<T>(`#${id}`)!;
+  const size = $<HTMLSelectElement>('rc-size');
+  size.value = '210x297';
+  size.addEventListener('change', () => {
+    if (size.value === 'custom') return;
+    const [w, h] = size.value.split('x');
+    $<HTMLInputElement>('rc-w').value = w; $<HTMLInputElement>('rc-h').value = h;
+    calc();
+  });
+  ['rc-w', 'rc-h'].forEach((id) => $(id).addEventListener('input', () => { size.value = 'custom'; }));
+  const calc = () => {
+    const w = num($<HTMLInputElement>('rc-w').value), h = num($<HTMLInputElement>('rc-h').value);
+    const pw = num($<HTMLInputElement>('rc-pw').value), ph = num($<HTMLInputElement>('rc-ph').value);
+    const target = Number($<HTMLSelectElement>('rc-dpi').value);
+    const bad = ![w, h, pw, ph].every((n) => n > 0);
+    $('rc-err').toggleAttribute('hidden', !bad);
+    if (bad) return;
+    $('rc-need').textContent = `${Math.round((w / 25.4) * target)} × ${Math.round((h / 25.4) * target)} px`;
+    // 圖片和版面方向不同時，取兩種擺法中較好的一種
+    const fit = (a: number, b: number) => Math.min(a / (w / 25.4), b / (h / 25.4));
+    const dpi = Math.round(Math.max(fit(pw, ph), fit(ph, pw)));
+    $('rc-dpi-out').textContent = `${dpi} dpi`;
+    const v = $('rc-verdict');
+    const ok = dpi >= target, near = dpi >= target * 0.8;
+    v.dataset.level = ok ? 'ok' : near ? 'warn' : 'bad';
+    v.textContent = ok ? '✓ 夠清楚，可以直接使用。' : near ? '△ 略低於標準，遠看還可以，近看可能稍微不銳利。' : `✗ 解析度不足，印出來會模糊。這張圖以 ${target}dpi 只能印約 ${((pw / target) * 2.54).toFixed(1)}×${((ph / target) * 2.54).toFixed(1)} 公分。`;
+  };
+  ui.addEventListener('input', calc);
+  ui.addEventListener('change', calc);
+  calc();
+};
+
+const TOOLS: Record<string, Tool> = { 'bleed-calc': bleedCalc, 'paper-weight': paperWeight, 'unit-price': unitPrice, 'spine-calc': spineCalc, 'resolution-calc': resolutionCalc };
 
 export function mountTools(doc: Document) {
   doc.querySelectorAll<HTMLElement>('.tool[data-tool]').forEach((el) => {

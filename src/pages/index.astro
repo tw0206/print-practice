@@ -13,7 +13,8 @@ import { websiteLd, personLd } from '../lib/schema';
 
 const posts = await getPublishedPosts();
 const [feat, ...rest] = posts;
-const latest = rest.slice(0, 6);
+// 文章還少時（少於 3 篇）最新文章區也列出頭條那篇，避免出現空白
+const latest = (posts.length < 3 ? posts : rest).slice(0, 6);
 const counts = Object.fromEntries(Object.keys(CATEGORY_INFO).map((k) => [k, posts.filter((p) => p.data.category === k).length]));
 const faqs = posts.flatMap((p) => p.data.faq.slice(0, 1).map((f) => ({ q: f.q, href: u(`posts/${p.id}/`) }))).slice(0, 5);
 ---

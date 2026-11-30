@@ -225,3 +225,12 @@ h1, h2, h3, h4 { text-wrap: balance; line-height: 1.4; }
 .tool-bars .tb.on { color: var(--fg); font-weight: 700; }
 .tool-bars em { font-style: normal; }
 .tool-note { margin: 0; font-size: .85rem; color: var(--mute); }
+.tool-verdict { margin: 0; padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: .95rem; }
+.tool-verdict[data-level="ok"] { background: color-mix(in srgb, #0e9f6e 14%, transparent); color: #0b7a55; }
+.tool-verdict[data-level="warn"] { background: color-mix(in srgb, #c98a0b 16%, transparent); color: #8a5d00; }
+.tool-verdict[data-level="bad"] { background: color-mix(in srgb, #e8590c 14%, transparent); color: #b8430a; }
+@media (prefers-color-scheme: dark) {
+  .tool-verdict[data-level="ok"] { color: #3fd19b; }
+  .tool-verdict[data-level="warn"] { color: #f0b63c; }
+  .tool-verdict[data-level="bad"] { color: #ff8a4c; }
+}

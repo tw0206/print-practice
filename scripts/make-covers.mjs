@@ -25,6 +25,7 @@ export const COVERS = [
   { slug: 'booklet-binding-guide', cat: 'products', lines: ['騎馬釘、膠裝', '穿線膠裝怎麼選'], badge: '裝訂', plates: 5 },
   { slug: 'coated-vs-woodfree-paper', cat: 'paper', lines: ['銅版紙、道林紙', '模造紙差在哪'], badge: '紙種', plates: 3 },
   { slug: 'digital-vs-offset-printing', cat: 'printing', lines: ['數位印刷', '還是平版印刷？'], badge: '少量', plates: 3 },
+  { slug: 'image-resolution-300dpi', cat: 'prepress', lines: ['圖片解析度不夠', '印出來會糊嗎？'], badge: '300dpi', plates: 2 },
   { slug: 'first-print-order-checklist', cat: 'ordering', lines: ['第一次發包', '要準備什麼？'], badge: '✓ 清單', plates: 2 },
 ];
 
