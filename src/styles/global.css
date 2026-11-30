@@ -77,8 +77,12 @@ h1, h2, h3, h4 { text-wrap: balance; line-height: 1.4; }
 /* 文章頁 */
 .art { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 36px; padding-block: 28px; }
 @media (max-width: 920px) { .art { grid-template-columns: minmax(0, 1fr); } }
-.art aside { display: grid; gap: 16px; align-content: start; position: sticky; top: 84px; }
-@media (max-width: 920px) { .art aside { position: static; } }
+.art aside { display: grid; gap: 16px; align-content: start; }
+/* 電腦版：目錄與作者固定在右側，捲到文章下方也看得到；太長時框內自己捲動 */
+@media (min-width: 921px) {
+  .art aside.post-side { align-self: start; position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px 4px 8px; margin: -2px -4px 0; }
+}
+.post-related { margin-top: 28px; }
 .crumbs { font-size: .78rem; color: var(--mute); }
 .crumbs a:hover { color: var(--accent); }
 .art h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 900; margin: 10px 0; }
@@ -226,11 +230,15 @@ h1, h2, h3, h4 { text-wrap: balance; line-height: 1.4; }
 .tool-bars em { font-style: normal; }
 .tool-note { margin: 0; font-size: .85rem; color: var(--mute); }
 .tool-verdict { margin: 0; padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: .95rem; }
-.tool-verdict[data-level="ok"] { background: color-mix(in srgb, #0e9f6e 14%, transparent); color: #0b7a55; }
-.tool-verdict[data-level="warn"] { background: color-mix(in srgb, #c98a0b 16%, transparent); color: #8a5d00; }
-.tool-verdict[data-level="bad"] { background: color-mix(in srgb, #e8590c 14%, transparent); color: #b8430a; }
-@media (prefers-color-scheme: dark) {
-  .tool-verdict[data-level="ok"] { color: #3fd19b; }
-  .tool-verdict[data-level="warn"] { color: #f0b63c; }
-  .tool-verdict[data-level="bad"] { color: #ff8a4c; }
-}
+.tool-verdict[data-level="ok"] { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.tool-verdict[data-level="warn"] { background: color-mix(in srgb, var(--c-finishing) 16%, transparent); color: var(--c-finishing); }
+.tool-verdict[data-level="bad"] { background: color-mix(in srgb, var(--hot) 14%, transparent); color: var(--hot); }
+
+/* 顯示模式切換（系統／日間／夜間） */
+.theme-sw { display: inline-flex; gap: 2px; padding: 3px; border-radius: 99px; background: var(--soft); border: 1px solid var(--line); flex: none; }
+.theme-sw button { display: grid; place-items: center; width: 30px; height: 26px; border: 0; border-radius: 99px; background: transparent; color: var(--mute); cursor: pointer; padding: 0; }
+.theme-sw button:hover { color: var(--accent); }
+.theme-sw button[aria-pressed="true"] { background: var(--card); color: var(--accent); box-shadow: var(--shadow-sm); }
+.theme-sw svg { width: 16px; height: 16px; }
+.hd-r { display: flex; align-items: center; gap: 18px; }
+@media (max-width: 820px) { .hd-r { display: contents; } .theme-sw { order: 2; } .hd nav { order: 3; } }

@@ -70,11 +70,11 @@ const ld = [
       <Faq items={d.faq} />
       <Sources items={d.sources} />
       {d.tags.length > 0 && <div class="tag-list">{d.tags.map((t) => <a href={u(`tags/${encodeURIComponent(t)}/`)}>#{t}</a>)}</div>}
+      <div class="post-related"><RelatedPosts posts={related} /></div>
     </article>
-    <aside>
+    <aside class="post-side" aria-label="本文目錄與作者">
       <Toc headings={headings} />
       <div class="box"><AuthorCard /></div>
-      <RelatedPosts posts={related} />
     </aside>
   </div>
 </Base>

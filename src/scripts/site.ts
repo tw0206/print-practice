@@ -69,5 +69,19 @@ if (top) {
   top.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
 }
 
-// 6) 文章內小工具
+// 6) 顯示模式：系統／日間／夜間（存在 localStorage，head 裡的小腳本會在畫面出現前先套用）
+const themeBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-set]')];
+const applyTheme = (t: string) => {
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  else delete document.documentElement.dataset.theme;
+  themeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeSet === (t === 'light' || t === 'dark' ? t : 'system'))));
+};
+applyTheme(store.get('pp:theme') ?? 'system');
+themeBtns.forEach((b) => b.addEventListener('click', () => {
+  const t = b.dataset.themeSet!;
+  store.set('pp:theme', t);
+  applyTheme(t);
+}));
+
+// 7) 文章內小工具
 mountTools(document);

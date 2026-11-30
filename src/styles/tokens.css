@@ -25,3 +25,16 @@
     color-scheme: dark;
   }
 }
+
+/* 使用者在右上角手動選「夜間」時 */
+:root[data-theme="dark"] {
+    --bg: #0f1426; --bg2: #131a33; --fg: #eef2ff; --mute: #a3aeca; --line: #26304f;
+    --card: #1a2342; --soft: #1d2850; --accent: #9db4ff; --accent-soft: #24336b; --pink: #ff8fc2;
+    --hot: #ff8a4c; --warn-bg: #2b1c10; --ok: #3fd19b;
+    --shadow: 0 14px 34px rgba(0, 0, 0, .4); --shadow-sm: 0 6px 18px rgba(0, 0, 0, .35);
+    --hero-bg: radial-gradient(50% 70% at 85% 30%, #24336b, transparent 70%), radial-gradient(40% 60% at 60% 100%, #3a1f3d, transparent 70%), linear-gradient(180deg, #131a33, #141c38);
+    --c-paper: #3fd19b; --c-prepress: #9db4ff; --c-printing: #ff6b9c; --c-finishing: #f0b63c;
+    --c-ordering: #a58bff; --c-products: #3cc6dd; --c-cases: #ff8a4c;
+    color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
