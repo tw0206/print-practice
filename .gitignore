@@ -7,3 +7,4 @@ public/og-default.png
 public/images/**/cover.png
 .review-build/
 dist-test/
+dist-prod-test/

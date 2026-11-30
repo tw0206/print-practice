@@ -3,6 +3,7 @@ title: 完稿沒留出血，印出來會發生什麼事？
 description: 出血是成品尺寸外多留的 3mm。沒留出血，裁切誤差就會讓邊緣露白。本文用案例與圖解說明出血、裁切線與安全範圍。
 publishDate: 2026-01-01T09:30:00+08:00
 category: prepress
+topic: bleed
 tags: [出血, 名片, 完稿]
 summary: 出血是成品尺寸外多留的 3mm 底色或圖片。沒留出血時，裁刀只要偏 0.5～1mm，邊緣就會露出白邊。
 faq:

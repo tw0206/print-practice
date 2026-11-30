@@ -8,6 +8,23 @@ import { fileURLToPath } from 'node:url';
 export const REQUIRED_SECTIONS = ['真實案例', '原理圖解', '常見錯誤', '發包前檢查清單', '總結'];
 export const MIN_CHARS = 1800;
 export const MAX_PARTNER_LINKS = 2;
+export const TOPIC_GAP_DAYS = 56;      // 同一主題至少間隔 8 週
+export const SIMILARITY_LIMIT = 0.6;   // 標題＋結論相似度上限
+
+/** 中文字元二元組的 Jaccard 相似度（0～1） */
+export function similarity(a, b) {
+  const grams = (s) => {
+    const t = s.replace(/[\s\p{P}\p{S}]/gu, '');
+    const g = new Set();
+    for (let i = 0; i < t.length - 1; i++) g.add(t.slice(i, i + 2));
+    return g;
+  };
+  const A = grams(a), B = grams(b);
+  if (!A.size || !B.size) return 0;
+  let inter = 0;
+  for (const x of A) if (B.has(x)) inter++;
+  return inter / (A.size + B.size - inter);
+}
 
 function split(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
@@ -58,6 +75,9 @@ export function lintPost(text, filename) {
   const h2 = [...body.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]);
   for (const s of REQUIRED_SECTIONS) if (!h2.some((h) => h.includes(s))) errs.push(`缺少段落「## ${s}」`);
 
+  if (!fm.topic || !/^[a-z0-9-]+$/.test(fm.topic)) errs.push('缺少 topic（主題代稱，小寫英文，例如 bleed），用來檢查主題重複');
+  const rawDate = text.match(/^publishDate:\s*(\S+)/m)?.[1] ?? '';
+  if (rawDate && !/([+-]\d\d:\d\d|Z)$/.test(rawDate)) errs.push('publishDate 要寫時區，例如 2026-12-08T09:30:00+08:00');
   const date = fm.publishDate ? new Date(fm.publishDate) : null;
   if (!date || isNaN(date.getTime())) errs.push('publishDate 格式錯誤');
   else {
@@ -73,9 +93,9 @@ export function lintAll(files, { checkFiles = true, publicDir = 'public' } = {})
   const out = [];
   const seen = new Map();
   for (const f of files) {
-    if (f.name.startsWith('sample-')) continue; // 版型示範文章不檢查，上線前刪除
-    for (const e of lintPost(f.text, f.name)) out.push(`${f.name}：${e}`);
     const { fm } = split(f.text);
+    if (fm?.draft === true) continue; // 草稿（含版型示範）不檢查、不會上線
+    for (const e of lintPost(f.text, f.name)) out.push(`${f.name}：${e}`);
     if (!fm) continue;
     const key = fm.publishDate ? new Date(fm.publishDate).toISOString() : '';
     if (key && seen.has(key)) out.push(`${f.name}：和 ${seen.get(key)} 排在同一天同一時間`);
@@ -83,6 +103,21 @@ export function lintAll(files, { checkFiles = true, publicDir = 'public' } = {})
     if (checkFiles) {
       const refs = [fm.cover, ...[...f.text.matchAll(/\]\((\/images\/[^)\s]+)\)/g)].map((m) => m[1])].filter(Boolean);
       for (const r of refs) if (!existsSync(join(publicDir, r))) out.push(`${f.name}：找不到圖片 public${r}`);
+    }
+  }
+  // 跨篇重複檢查
+  const metas = files
+    .map((f) => ({ name: f.name, fm: split(f.text).fm }))
+    .filter((m) => m.fm && m.fm.draft !== true && m.fm.publishDate)
+    .map((m) => ({ name: m.name, topic: m.fm.topic, date: new Date(m.fm.publishDate), text: `${m.fm.title ?? ''}${m.fm.summary ?? ''}` }))
+    .sort((a, b) => a.date - b.date);
+  for (let i = 0; i < metas.length; i++) {
+    for (let j = i + 1; j < metas.length; j++) {
+      const a = metas[i], b = metas[j];
+      const gap = (b.date - a.date) / 86400000;
+      if (a.topic && a.topic === b.topic && gap < TOPIC_GAP_DAYS) out.push(`${b.name}：和 ${a.name} 是同一主題「${a.topic}」，只隔 ${Math.round(gap)} 天（至少要隔 8 週）`);
+      const sim = similarity(a.text, b.text);
+      if (sim >= SIMILARITY_LIMIT) out.push(`${b.name}：標題與結論和 ${a.name} 太像（相似度 ${Math.round(sim * 100)}%），請換角度或換案例`);
     }
   }
   return out;

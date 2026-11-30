@@ -3,9 +3,9 @@
 // 2) 把每篇「還沒上線」的文章抽出來，CSS 與圖片內嵌，合成一個單檔 review/index.html
 //    這個檔案可以直接用瀏覽器打開，或發布成 Artifact 給使用者看稿
 import { execSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { parse } from 'yaml';
+import { readPosts } from './posts-meta.mjs';
 
 const OUT = '.review-build';
 const BASE = '/print-practice';
@@ -14,12 +14,7 @@ const now = new Date();
 execSync(`npx astro build --outDir ${OUT}`, { stdio: 'inherit', env: { ...process.env, PREVIEW_ALL: '1' } });
 
 const dir = 'src/content/posts';
-const queued = readdirSync(dir)
-  .filter((f) => f.endsWith('.md') && !f.startsWith('sample-'))
-  .map((f) => {
-    const fm = parse(readFileSync(join(dir, f), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)[1]);
-    return { slug: f.replace(/\.md$/, ''), title: fm.title, date: new Date(fm.publishDate) };
-  })
+const queued = readPosts(dir)
   .filter((p) => p.date > now)
   .sort((a, b) => a.date - b.date);
 

@@ -11,6 +11,7 @@ const posts = defineCollection({
     publishDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     category: z.enum(CATEGORIES),
+    topic: z.string().regex(/^[a-z0-9-]+$/),
     tags: z.array(z.string()).default([]),
     summary: z.string(),
     faq: z.array(z.object({ q: z.string(), a: z.string() })).min(3).max(5),

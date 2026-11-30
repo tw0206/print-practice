@@ -24,6 +24,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const last = future.at(-1);
   console.log(`存稿：${future.length} 篇${last ? `，最後一篇 ${last.date.toISOString()}` : ''}`);
   const sh = (cmd) => execSync(cmd, { encoding: 'utf8' }).trim();
+  if (posts.length === 0) { console.log('還沒有任何正式文章，略過提醒'); process.exit(0); }
   const open = JSON.parse(sh(`gh issue list --label "${LABEL}" --state open --json number`));
   if (decideReminder(future.length, open.length > 0) === 'open') {
     sh(`gh label create "${LABEL}" --color FF6FAE --description "印刷實務室存稿快用完" --force`);

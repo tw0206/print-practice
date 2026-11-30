@@ -20,6 +20,7 @@ title: 測試
 description: 測試描述
 publishDate: ${o.date ?? '2026-12-08T09:30:00+08:00'}
 category: prepress
+topic: bleed
 tags: [出血]
 summary: 一句話
 faq:
@@ -48,6 +49,39 @@ describe('lintPost', () => {
   it('發文時間不是週二或週四 09:30', () => {
     expect(lintPost(fm({ date: '2026-12-09T09:30:00+08:00' }) + body(), 'a.md').join()).toContain('週二');
     expect(lintPost(fm({ date: '2026-12-08T10:00:00+08:00' }) + body(), 'a.md').join()).toContain('09:30');
+  });
+});
+
+describe('lintPost 其他規則', () => {
+  it('publishDate 沒寫時區會報錯', () => {
+    expect(lintPost(fm({ date: '2026-12-08T09:30:00' }) + body(), 'a.md').join()).toContain('+08:00');
+  });
+  it('缺 topic 會報錯', () => {
+    expect(lintPost(fm().replace(/topic: bleed\r?\n/, '') + body(), 'a.md').join()).toContain('topic');
+  });
+});
+
+describe('lintAll 重複檢查', () => {
+  const mk = (name: string, date: string, topic: string, title: string, summary = '一句話') =>
+    ({ name, text: fm({ date }).replace('topic: bleed', `topic: ${topic}`).replace('title: 測試', `title: ${title}`).replace('summary: 一句話', `summary: ${summary}`) + body() });
+  it('同一主題 8 週內出現兩次會報錯', () => {
+    const errs = lintAll([mk('a-post.md', '2026-12-08T09:30:00+08:00', 'bleed', '出血是什麼'), mk('b-post.md', '2026-12-29T09:30:00+08:00', 'bleed', '包裝盒出血要留多少')], { checkFiles: false });
+    expect(errs.join()).toContain('8 週');
+  });
+  it('同一主題隔 8 週以上可以', () => {
+    const errs = lintAll([mk('a-post.md', '2026-12-08T09:30:00+08:00', 'bleed', '出血是什麼'), mk('b-post.md', '2027-02-04T09:30:00+08:00', 'bleed', '包裝盒出血要留多少')], { checkFiles: false });
+    expect(errs.join()).not.toContain('8 週');
+  });
+  it('標題與結論太像會報錯（即使主題不同）', () => {
+    const errs = lintAll([
+      mk('a-post.md', '2026-12-08T09:30:00+08:00', 'bleed', '名片紙張怎麼選才不會軟', '名片要選 400 磅以上的紙才不會軟'),
+      mk('b-post.md', '2027-03-04T09:30:00+08:00', 'card-paper', '名片紙張怎麼選才不會太軟', '名片要選 400 磅以上的紙才不會太軟'),
+    ], { checkFiles: false });
+    expect(errs.join()).toContain('太像');
+  });
+  it('草稿不檢查', () => {
+    const d = { name: 'x.md', text: fm().replace('topic: bleed', 'topic: bleed\ndraft: true') + '短' };
+    expect(lintAll([d], { checkFiles: false })).toEqual([]);
   });
 });
 

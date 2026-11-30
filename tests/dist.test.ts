@@ -10,6 +10,17 @@ const html = existsSync(DIST) ? walk(DIST).filter((f) => f.endsWith('.html')) : 
 const read = (p: string) => readFileSync(p, 'utf8');
 const SAMPLE = join(DIST, 'posts', 'sample-bleed', 'index.html');
 
+describe('正式建置（不含草稿）', () => {
+  const PROD = 'dist-prod-test';
+  it('示範草稿不會出現在正式網站', () => {
+    expect(existsSync(join(PROD, 'index.html'))).toBe(true);
+    expect(existsSync(join(PROD, 'posts', 'sample-bleed'))).toBe(false);
+    for (const f of ['llms.txt', 'rss.xml', 'sitemap-0.xml']) {
+      if (existsSync(join(PROD, f))) expect(readFileSync(join(PROD, f), 'utf8'), f).not.toContain('sample-bleed');
+    }
+  });
+});
+
 describe('建置結果', () => {
   it('有產生示範文章頁', () => { expect(existsSync(SAMPLE)).toBe(true); });
   it('文章頁有摘要框、FAQ、出處、作者卡', () => {
