@@ -1,0 +1,5 @@
+---
+import { getPublishedPosts } from '../lib/posts';
+const posts = await getPublishedPosts();
+---
+<html lang="zh-Hant-TW"><body><h1>印刷實務室</h1><p>{posts.length}</p></body></html>
