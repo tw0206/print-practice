@@ -95,7 +95,7 @@ const applyTheme = (t: string) => {
   themeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeSet === (t === 'light' || t === 'dark' ? t : 'system'))));
 };
 applyTheme(store.get('pp:theme') ?? 'system');
-// 切換時的轉場：支援 View Transitions 的瀏覽器，新配色從按下的按鈕以圓形擴散開來；
+// 切換時的轉場：支援 View Transitions 的瀏覽器，新配色整頁柔和溶接浮現；
 // 其他瀏覽器改用顏色漸變；要求減少動態時直接切換
 type VT = { ready: Promise<void>; finished: Promise<void> };
 const startVT = (document as Document & { startViewTransition?: (cb: () => void) => VT }).startViewTransition?.bind(document);
@@ -105,18 +105,9 @@ themeBtns.forEach((b) => b.addEventListener('click', () => {
   const root = document.documentElement;
   if (reduce) return applyTheme(t);
   if (startVT) {
-    const r = b.getBoundingClientRect();
-    const x = r.left + r.width / 2, y = r.top + r.height / 2;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.classList.add('theme-vt');
     const vt = startVT(() => applyTheme(t));
-    vt.ready.then(() => {
-      root.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' },
-      );
-    }).catch(() => {});
-    // 整個轉場結束、快照拆掉之後才移除 class；太早移除會讓瀏覽器內建的淡入淡出重新跑一次，舊配色閃回來
+    // 溶接動畫寫在 global.css；整個轉場結束、快照拆掉之後才移除 class，太早移除會讓舊配色閃回來
     vt.finished.finally(() => root.classList.remove('theme-vt'));
   } else {
     root.classList.add('theme-fade');

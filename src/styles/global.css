@@ -244,8 +244,12 @@ h1, h2, h3, h4 { text-wrap: balance; line-height: 1.4; }
 @media (max-width: 820px) { .hd-r { display: contents; } .theme-sw { order: 2; } .hd nav { order: 3; } }
 
 /* 顯示模式轉場 */
-html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-html.theme-vt::view-transition-new(root) { z-index: 2; }
+/* 舊畫面墊在下面不動，新畫面在上面慢慢浮現，整頁柔和溶接，不會中途變暗或變亮 */
+html.theme-vt::view-transition-group(root) { animation-duration: .7s; }
+html.theme-vt::view-transition-old(root), html.theme-vt::view-transition-new(root) { mix-blend-mode: normal; }
+html.theme-vt::view-transition-old(root) { animation: none; }
+html.theme-vt::view-transition-new(root) { z-index: 2; animation: pp-theme-in .7s cubic-bezier(.45,0,.25,1) both; }
+@keyframes pp-theme-in { from { opacity: 0; } to { opacity: 1; } }
 html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
   transition: background-color .5s ease, color .5s ease, border-color .5s ease, fill .5s ease, stroke .5s ease, box-shadow .5s ease !important;
 }
