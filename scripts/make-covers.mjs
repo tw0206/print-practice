@@ -26,6 +26,8 @@ export const COVERS = [
   { slug: 'coated-vs-woodfree-paper', cat: 'paper', lines: ['銅版紙、道林紙', '模造紙差在哪'], badge: '紙種', plates: 3 },
   { slug: 'digital-vs-offset-printing', cat: 'printing', lines: ['數位印刷', '還是平版印刷？'], badge: '少量', plates: 3 },
   { slug: 'image-resolution-300dpi', cat: 'prepress', lines: ['圖片解析度不夠', '印出來會糊嗎？'], badge: '300dpi', plates: 2 },
+  { slug: 'qr-code-print-guide', cat: 'prepress', lines: ['QR Code 印出來', '為什麼掃不到？'], badge: 'QR', plates: 2 },
+  { slug: 'hot-foil-emboss-die-cut', cat: 'finishing', lines: ['燙金、打凸、模切', '加工完稿要注意'], badge: '燙金', plates: 3 },
   { slug: 'first-print-order-checklist', cat: 'ordering', lines: ['第一次發包', '要準備什麼？'], badge: '✓ 清單', plates: 2 },
 ];
 

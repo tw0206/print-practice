@@ -14,8 +14,10 @@ const now = new Date();
 if (!process.env.REVIEW_SKIP_BUILD) execSync(`npx astro build --outDir ${OUT}`, { stdio: 'inherit', env: { ...process.env, PREVIEW_ALL: '1' } });
 
 const dir = 'src/content/posts';
+// REVIEW_ONLY=slug1,slug2 只看指定文章（例如補發當天、時間已過的文章）
+const only = process.env.REVIEW_ONLY?.split(',').map((s) => s.trim()).filter(Boolean);
 const queued = readPosts(dir)
-  .filter((p) => p.date > now)
+  .filter((p) => (only ? only.includes(p.slug) : p.date > now))
   .sort((a, b) => a.date - b.date);
 
 const mime = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
